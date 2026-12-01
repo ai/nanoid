@@ -57,6 +57,27 @@ describe('CLI', () => {
     })
   }
 
+  test('shows an error if alphabet is missing', async () => {
+    await rejects(
+      () => exec(`node "${BIN}" --alphabet`),
+      /Alphabet must contain from 1 to 256 symbols/
+    )
+  })
+
+  test('shows an error if alphabet is empty', async () => {
+    await rejects(
+      () => exec(`node "${BIN}" -a ""`, { timeout: 5000 }),
+      /Alphabet must contain from 1 to 256 symbols/
+    )
+  })
+
+  test('shows an error if alphabet is too long', async () => {
+    await rejects(
+      () => exec(`node "${BIN}" -a ${'ab'.repeat(129)}`, { timeout: 5000 }),
+      /Alphabet must contain from 1 to 256 symbols/
+    )
+  })
+
   test('displays help', async () => {
     let { stderr, stdout } = await exec(`node "${BIN}" --help`)
     equal(stderr, '')
