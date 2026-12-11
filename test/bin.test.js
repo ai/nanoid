@@ -30,6 +30,28 @@ describe('CLI', () => {
     match(stdout, /^[abc]{15}\n$/)
   })
 
+  test('shows an error if alphabet is missing', async () => {
+    await rejects(
+      () => exec(`node "${BIN}" --alphabet`),
+      /Alphabet must contain from 1 to 256 symbols/
+    )
+  })
+
+  test('shows an error if alphabet is empty', async () => {
+    await rejects(
+      () => exec(`node "${BIN}" --alphabet ""`),
+      /Alphabet must contain from 1 to 256 symbols/
+    )
+  })
+
+  test('shows an error if alphabet is too long', async () => {
+    await rejects(
+      () =>
+        exec(`node "${BIN}" --alphabet ${'a'.repeat(257)}`, { timeout: 5000 }),
+      /Alphabet must contain from 1 to 256 symbols/
+    )
+  })
+
   test('shows an error on unknown argument', async () => {
     await rejects(() => exec(`node "${BIN}" -test`), /Unknown argument -test/)
   })
