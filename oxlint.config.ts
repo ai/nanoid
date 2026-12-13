@@ -13,6 +13,7 @@ export default defineConfig({
       files: ['nanoid.js'],
       rules: {
         'block-scoped-var': 'off',
+        'no-shadow': 'off',
         'no-var': 'off',
         'prefer-let/prefer-let': 'off'
       }

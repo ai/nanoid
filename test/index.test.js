@@ -15,6 +15,11 @@ for (let type of ['node', 'browser']) {
           configurable: true,
           value: {
             getRandomValues(array) {
+              if (array.length > 65536) {
+                throw new Error(
+                  'The requested length exceeds 65,536 bytes'
+                )
+              }
               for (let i = 0; i < array.length; i++) {
                 array[i] = Math.floor(Math.random() * 256)
               }
@@ -248,6 +253,11 @@ for (let type of ['node', 'browser']) {
         equal(ids.size, 10)
       })
 
+      test(`generates IDs bigger than getRandomValues limit`, () => {
+        equal(customAlphabet('abc')(70000).length, 70000)
+        equal(customAlphabet(urlAlphabet)(70000).length, 70000)
+      })
+
       test(`supports multi-byte characters`, () => {
         let ALPHABET = 'абвгд'
         let nanoid2 = customAlphabet(ALPHABET, 10)
@@ -352,6 +362,10 @@ for (let type of ['node', 'browser']) {
         for (let i = 0; i < urlAlphabet.length; i++) {
           equal(random(10).length, 10)
         }
+      })
+
+      test(`generates buffers bigger than getRandomValues limit`, () => {
+        equal(random(70000).length, 70000)
       })
 
       test(`generates random buffers`, () => {

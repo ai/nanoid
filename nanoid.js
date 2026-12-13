@@ -1,1 +1,1 @@
-let a="57X6y3wQZNzYjJB2L_10pxbackgroundhimselfUTF-8DEMOGRAPHICSVqvt4KW9";export let nanoid=(r=21)=>{for(var e="",t=crypto.getRandomValues(new Uint8Array(r|=0));r--;)e+=a[63&t[r]];return e};
+let a="57X6y3wQZNzYjJB2L_10pxbackgroundhimselfUTF-8DEMOGRAPHICSVqvt4KW9";export let nanoid=(r=21)=>{var e="",t=new Uint8Array(r|=0);for(let a=0;a<r;)crypto.getRandomValues(t.subarray(a,a+=65536));for(;r--;)e+=a[63&t[r]];return e};

@@ -7,7 +7,15 @@ import { urlAlphabet } from './url-alphabet/index.js'
 
 export { urlAlphabet }
 
-export let random = bytes => crypto.getRandomValues(new Uint8Array(bytes))
+export let random = bytes => {
+  let array = new Uint8Array(bytes)
+  // `crypto.getRandomValues` rejects requests over 65536 bytes,
+  // so bigger buffers are filled by chunks.
+  for (let i = 0; i < bytes;) {
+    crypto.getRandomValues(array.subarray(i, (i += 65536)))
+  }
+  return array
+}
 
 export let customRandom = (alphabet, defaultSize, getRandom) => {
   // Random bytes are 0-255. `random % alphabet.length` can waste
@@ -77,7 +85,12 @@ export let nanoid = (size = 21) => {
   // oxlint-disable-next-line no-var, prefer-let/prefer-let
   var id = ''
   // oxlint-disable-next-line no-var, prefer-let/prefer-let
-  var bytes = crypto.getRandomValues(new Uint8Array((size |= 0)))
+  var bytes = new Uint8Array((size |= 0))
+  // `crypto.getRandomValues` rejects requests over 65536 bytes,
+  // so bigger buffers are filled by chunks.
+  for (let i = 0; i < size;) {
+    crypto.getRandomValues(bytes.subarray(i, (i += 65536)))
+  }
   while (size--) {
     // The following mask reduces the random byte in the 0-255 value
     // range to the 0-63 value range.
