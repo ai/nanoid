@@ -59,6 +59,12 @@ export function customRandom(alphabet, defaultSize, getRandom) {
 
   return (size = defaultSize) => {
     if (!size) return ''
+    if (!alphabet.length || alphabet.length > 256) {
+      // An empty alphabet makes `safeByteCutoff` NaN and an alphabet
+      // longer than 256 makes it 0; either way no byte is ever accepted
+      // and the loop below would never terminate.
+      throw new RangeError('Wrong alphabet size')
+    }
     let id = ''
     // Secure random calls are expensive because system calls
     // for entropy collection take time. To avoid extra calls,

@@ -264,6 +264,19 @@ for (let type of ['node', 'browser']) {
         equal(customAlphabet('a'.repeat(300))(0), '')
       })
 
+      test(`throws instead of hanging on empty alphabet`, () => {
+        throws(() => customAlphabet('', 5)(), RangeError)
+        throws(() => customAlphabet('')(5), RangeError)
+        throws(
+          () => customRandom('', 5, size => new Uint8Array(size))(),
+          RangeError
+        )
+      })
+
+      test(`throws instead of hanging on alphabet over 256 symbols`, () => {
+        throws(() => customAlphabet('a'.repeat(257), 5)(), RangeError)
+      })
+
       test(`supports non-string alphabets`, () => {
         let ALPHABET = ['a', 'b', 'c', 'd']
         let nanoid2 = customAlphabet(ALPHABET, 10)

@@ -1,4 +1,4 @@
-import { equal, match, notEqual, ok } from 'node:assert'
+import { equal, match, notEqual, ok, throws } from 'node:assert'
 import { describe, test } from 'node:test'
 
 import { urlAlphabet } from '../index.js'
@@ -72,6 +72,11 @@ describe('non secure', () => {
     test('is ready for 0 size', () => {
       equal(customAlphabet('abc')(0), '')
       equal(customAlphabet('abc', 0)(0), '')
+    })
+
+    test('throws on empty alphabet', () => {
+      throws(() => customAlphabet('', 5)(), RangeError)
+      equal(customAlphabet('')(0), '')
     })
 
     test('has options', () => {

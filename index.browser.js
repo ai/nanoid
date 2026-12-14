@@ -45,6 +45,9 @@ export let customRandom = (alphabet, defaultSize, getRandom) => {
 
   return (size = defaultSize) => {
     if (!size) return ''
+    if (!alphabet.length || alphabet.length > 256) {
+      throw new RangeError('Wrong alphabet size')
+    }
     let id = ''
     // Secure random calls are expensive because system calls
     // for entropy collection take time. To avoid extra calls,

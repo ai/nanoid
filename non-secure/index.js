@@ -4,6 +4,9 @@ import { urlAlphabet } from '../url-alphabet/index.js'
 
 export let customAlphabet = (alphabet, defaultSize = 21) => {
   return (size = defaultSize) => {
+    if (size && !alphabet.length) {
+      throw new RangeError('Wrong alphabet size')
+    }
     let id = ''
     // A compact alternative for `for (var i = 0; i < step; i++)`.
     // `> 0` stops a negative size from looping forever.
