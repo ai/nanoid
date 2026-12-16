@@ -64,15 +64,9 @@ export function customRandom(alphabet, defaultSize, getRandom) {
     // for entropy collection take time. To avoid extra calls,
     // extra bytes are requested in advance to cover rejections.
     //
-    // `step` determines how many random bytes to request.
-    // `1.6` is a magic number chosen from benchmarks.
-    //
-    // The theoretical minimum is `size / (safeByteCutoff / 256)`; `1.6` adds a
-    // 60% margin on top of it, so that one call almost always yields the whole
-    // ID and the loop below rarely runs twice. With a 26-symbol alphabet that
-    // margin leaves ~0.7% of `size = 1` calls, 0.2% at `size = 2` and under
-    // 0.1% at `size = 3` needing a second call. The margin is worth it because
-    // extra bytes are cheaper than an extra `getRandom()` system call.
+    // `1.6` is a magic number chosen from benchmarks: a 60% margin over the
+    // theoretical minimum `size / (safeByteCutoff / 256)`, which keeps the
+    // rejection loop below from running twice.
     let step = Math.ceil((1.6 * 256 * size) / safeByteCutoff)
     while (true) {
       let bytes = getRandom(step)
