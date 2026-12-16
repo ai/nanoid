@@ -25,7 +25,7 @@ model.id = nanoid() //=> "V1StGXR8_Z5jdHi6B-myT"
 
 ---
 
-<img src="https://cdn.evilmartians.com/badges/logo-no-label.svg" alt="" width="22" height="16" />  Nano ID は <b><a href="https://evilmartians.com/">Evil Martians</a></b> が開発しています。私たちは<b>開発者ツール、AI、サイバーセキュリティのスタートアップ</b>を支援するアメリカのデザイン・エンジニアリングコンサルティング会社です。
+<img src="https://cdn.evilmartians.com/badges/logo-no-label.svg" alt="" width="22" height="16" />  Nano ID は <b><a href="https://evilmartians.com/">Evil Martians</a></b> が開発しています。私たちはスタートアップを支援するアメリカのデザイン・エンジニアリングコンサルティング会社です。Evil Martians は Decagon の FDE を担当し、bolt.new のスケールを支援し、Rails Foundation のために LLM ベンチマークを実施しています。
 
 ---
 

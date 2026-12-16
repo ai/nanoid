@@ -26,7 +26,7 @@ model.id = nanoid() //=> "V1StGXR8_Z5jdHi6B-myT"
 
 ---
 
-<img src="https://cdn.evilmartians.com/badges/logo-no-label.svg" alt="" width="22" height="16" />  Nano ID 由 <b><a href="https://evilmartians.com/">Evil Martians</a></b> 开发，我们是一家美国的设计与工程咨询公司，专注于<b>开发者工具、AI 和网络安全领域的初创公司</b>。
+<img src="https://cdn.evilmartians.com/badges/logo-no-label.svg" alt="" width="22" height="16" />  Nano ID 由 <b><a href="https://evilmartians.com/">Evil Martians</a></b> 开发，我们是一家面向初创公司的美国设计与工程咨询公司。Evil Martians 为 Decagon 提供 FDE 服务，帮助 bolt.new 扩展规模，并为 Rails Foundation 运行 LLM 基准测试。
 
 ---
 

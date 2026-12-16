@@ -25,7 +25,7 @@ Mendukung penjelajah (browser) modern, IE [dengan Babel](https://developer.epage
 
 ---
 
-<img src="https://cdn.evilmartians.com/badges/logo-no-label.svg" alt="" width="22" height="16" />  Nano ID dibuat oleh <b><a href="https://evilmartians.com/">Evil Martians</a></b>, konsultan desain dan rekayasa asal Amerika untuk startup <b>developer tools, AI, dan keamanan siber</b>.
+<img src="https://cdn.evilmartians.com/badges/logo-no-label.svg" alt="" width="22" height="16" />  Nano ID dibuat oleh <b><a href="https://evilmartians.com/">Evil Martians</a></b>, konsultan desain dan rekayasa asal Amerika untuk startup. Evil Martians mengerjakan FDE untuk Decagon, membantu bolt.new berkembang, dan menjalankan benchmark LLM untuk Rails Foundation.
 
 ---
 

@@ -34,7 +34,7 @@ model.id = nanoid() //=> "V1StGXR8_Z5jdHi6B-myT"
 
 ---
 
-<img src="https://cdn.evilmartians.com/badges/logo-no-label.svg" alt="" width="22" height="16" />  Nano ID сделан в <b><a href="https://evilmartians.com/">Злых марсианах</a></b>, американском консалтинге по дизайну и разработке для стартапов в области <b>инструментов разработки, ИИ и кибербезопасности</b>.
+<img src="https://cdn.evilmartians.com/badges/logo-no-label.svg" alt="" width="22" height="16" />  Nano ID сделан в <b><a href="https://evilmartians.com/">Злых марсианах</a></b>, американском консалтинге по дизайну и разработке для стартапов. Злые марсиане делают FDE для Decagon, помогают bolt.new масштабироваться и проводят LLM-бенчмарки для Rails Foundation.
 
 ---
 
