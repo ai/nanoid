@@ -106,6 +106,18 @@ describe('non secure', () => {
       ok(max - min <= 0.05)
     })
 
+    test('supports astral symbols', () => {
+      let ALPHABET = '😀😃😄😁'
+      let nanoid2 = customAlphabet(ALPHABET, 10)
+      for (let i = 0; i < 100; i++) {
+        let id = nanoid2()
+        equal(Array.from(id).length, 10)
+        for (let char of id) {
+          ok(Array.from(ALPHABET).includes(char))
+        }
+      }
+    })
+
     test('avoids pool pollution, infinite loop', () => {
       let ALPHABET = 'abcdefghijklmnopqrstuvwxyz'
       let nanoid2 = customAlphabet(ALPHABET)

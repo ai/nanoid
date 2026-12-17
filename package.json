@@ -79,7 +79,7 @@
     {
       "name": "customAlphabet",
       "import": "{ customAlphabet }",
-      "limit": "220 B"
+      "limit": "240 B"
     },
     {
       "name": "urlAlphabet",
@@ -96,7 +96,7 @@
       "name": "non-secure customAlphabet",
       "import": "{ customAlphabet }",
       "path": "non-secure/index.js",
-      "limit": "66 B"
+      "limit": "71 B"
     }
   ],
   "engines": {
