@@ -10,6 +10,11 @@ export { urlAlphabet }
 export let random = bytes => crypto.getRandomValues(new Uint8Array(bytes))
 
 export let customRandom = (alphabet, defaultSize, getRandom) => {
+  // Split the alphabet into code points, so astral symbols (surrogate
+  // pairs) are picked whole instead of as lone surrogate halves.
+  // oxlint-disable-next-line typescript/no-misused-spread
+  if (typeof alphabet === 'string') alphabet = [...alphabet]
+
   // Random bytes are 0-255. `random % alphabet.length` can waste
   // that entropy by making some symbols more likely.
   //
@@ -29,6 +34,8 @@ export let customRandom = (alphabet, defaultSize, getRandom) => {
     return (size = defaultSize) => {
       if (!size) return ''
       let id = ''
+      // Count symbols, not UTF-16 code units: astral symbols are 2 units.
+      let count = 0
       while (true) {
         let bytes = getRandom(size)
         // A compact alternative for `for (var i = 0; i < step; i++)`.
@@ -37,7 +44,7 @@ export let customRandom = (alphabet, defaultSize, getRandom) => {
         while (j--) {
           // Here, `& mask` is equivalent to `% alphabet.length`, but faster
           id += alphabet[bytes[j] & mask]
-          if (id.length >= size) return id
+          if (++count >= size) return id
         }
       }
     }
@@ -46,6 +53,8 @@ export let customRandom = (alphabet, defaultSize, getRandom) => {
   return (size = defaultSize) => {
     if (!size) return ''
     let id = ''
+    // Count symbols, not UTF-16 code units: astral symbols are 2 units.
+    let count = 0
     // Secure random calls are expensive because system calls
     // for entropy collection take time. To avoid extra calls,
     // extra bytes are requested in advance to cover rejections.
@@ -62,7 +71,7 @@ export let customRandom = (alphabet, defaultSize, getRandom) => {
         // and give each symbol an equal chance.
         if (bytes[j] < safeByteCutoff) {
           id += alphabet[bytes[j] % alphabet.length]
-          if (id.length >= size) return id
+          if (++count >= size) return id
         }
       }
     }

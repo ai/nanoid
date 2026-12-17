@@ -260,6 +260,29 @@ for (let type of ['node', 'browser']) {
         }
       })
 
+      test(`supports astral symbols`, () => {
+        let ALPHABET = '😀😃😄😁'
+        let nanoid2 = customAlphabet(ALPHABET, 10)
+        for (let i = 0; i < 100; i++) {
+          let id = nanoid2()
+          equal(Array.from(id).length, 10)
+          for (let char of id) {
+            ok(Array.from(ALPHABET).includes(char))
+          }
+        }
+      })
+
+      test(`supports 256 astral symbols`, () => {
+        let alphabet = Array.from({ length: 256 }, (_, i) =>
+          String.fromCodePoint(0x1f600 + i)
+        ).join('')
+        let id = customAlphabet(alphabet, 10)()
+        equal(Array.from(id).length, 10)
+        for (let char of id) {
+          ok(Array.from(alphabet).includes(char))
+        }
+      })
+
       test(`supports alphabets bigger than 256 symbols`, () => {
         equal(customAlphabet('a'.repeat(300))(0), '')
       })
@@ -322,6 +345,13 @@ for (let type of ['node', 'browser']) {
         equal(nanoid4(), 'dddc')
         equal(nanoid4(0), '')
         equal(nanoid4(4.5), 'dddc')
+      })
+
+      test(`supports astral symbols`, () => {
+        let nanoid4 = customRandom('😀😃😄😁', 4, size =>
+          new Uint8Array(size).fill(7)
+        )
+        equal(nanoid4(), '😁😁😁😁')
       })
     })
 

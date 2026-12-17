@@ -3,6 +3,9 @@
 import { urlAlphabet } from '../url-alphabet/index.js'
 
 export let customAlphabet = (alphabet, defaultSize = 21) => {
+  // Split the alphabet into code points, so astral symbols (surrogate
+  // pairs) are picked whole instead of as lone surrogate halves.
+  alphabet = [...alphabet]
   return (size = defaultSize) => {
     let id = ''
     // A compact alternative for `for (var i = 0; i < step; i++)`.

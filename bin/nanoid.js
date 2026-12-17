@@ -51,7 +51,7 @@ for (let i = 2; i < process.argv.length; i++) {
   } else if (arg === '--alphabet' || arg === '-a') {
     alphabet = process.argv[i + 1]
     i += 1
-    if (!alphabet || alphabet.length > 256) {
+    if (!alphabet || [...alphabet].length > 256) {
       error('Alphabet must contain from 1 to 256 symbols')
     }
   } else {
