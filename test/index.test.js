@@ -264,6 +264,12 @@ for (let type of ['node', 'browser']) {
         equal(customAlphabet('a'.repeat(300))(0), '')
       })
 
+      test(`throws instead of looping forever on invalid alphabet`, () => {
+        throws(() => customAlphabet('')(5), RangeError)
+        throws(() => customAlphabet('a'.repeat(257))(5), RangeError)
+        throws(() => customAlphabet('a'.repeat(300))(5), RangeError)
+      })
+
       test(`supports non-string alphabets`, () => {
         let ALPHABET = ['a', 'b', 'c', 'd']
         let nanoid2 = customAlphabet(ALPHABET, 10)
