@@ -309,6 +309,16 @@ for (let type of ['node', 'browser']) {
         equal(nanoid0(8), 'bbbbbbbb')
       })
 
+      test(`truncates non-integer size`, { timeout: 2000 }, () => {
+        let fakeRandom = size => new Uint8Array(size).fill(1)
+        let nanoid3 = customRandom('abc', 4, fakeRandom)
+        equal(nanoid3(4.5), 'bbbb')
+        equal(nanoid3(0.5), '')
+        let nanoid4 = customRandom('abcd', 4, fakeRandom)
+        equal(nanoid4(4.5), 'bbbb')
+        equal(nanoid4(0.5), '')
+      })
+
       test(`supports power-of-two alphabets`, () => {
         let sequence = [2, 255, 3, 7]
         function fakeRandom(size) {
