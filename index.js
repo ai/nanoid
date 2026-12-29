@@ -90,6 +90,11 @@ export function customRandom(alphabet, defaultSize, getRandom) {
 // Maximum size of the pre-generated pool in `customAlphabet()`.
 const POOL_MAX = GET_RANDOM_LIMIT / 2
 
+// The pool is converted to strings by chunks of this size. V8 keeps the whole
+// parent string in memory while any `String#substring()` of it is alive,
+// so a saved ID holds a single small chunk instead of the whole pool.
+const CHUNK_SIZE = 512
+
 export function customAlphabet(alphabet, defaultSize = 21) {
   if (
     typeof alphabet !== 'string' ||
@@ -116,18 +121,18 @@ export function customAlphabet(alphabet, defaultSize = 21) {
   let mask = (2 << (31 - Math.clz32((alphabetLen - 1) | 1))) - 1
 
   // IDs are pre-generated into a byte pool: accepted alphabet chars are
-  // written to a buffer and every ID is one `Buffer#toString()` call.
-  // It avoids per-character string concatenations.
-  //
-  // Do not convert the whole pool to a string to cut IDs by
-  // `String#substring()`. V8 keeps the parent string in memory while any
-  // of its substrings is alive, so one saved ID would hold the whole pool.
+  // written to a buffer, converted to strings by chunks with
+  // `Buffer#toString()`, and every ID is a cheap `String#substring()`.
+  // It avoids per-character string concatenations and pays string
+  // allocation cost once per chunk.
   //
   // The pool starts at the first requested size and grows geometrically,
   // so short-living generators do not pay for a full pool.
   let pool = Buffer.alloc(0)
   let poolOffset = 0
   let poolNext = 0
+  let chunk = ''
+  let chunkOffset = 0
 
   return (size = defaultSize) => {
     // `|=` convert `size` to number to prevent `valueOf` abusing
@@ -135,41 +140,51 @@ export function customAlphabet(alphabet, defaultSize = 21) {
     size |= 0
     if (size < 0) throw new RangeError('Wrong ID size')
     if (size === 0) return ''
-    if (poolOffset + size > pool.length) {
-      let target = Math.max(poolNext, size)
-      poolNext = Math.min(target * 16, POOL_MAX)
-      let buffer = Buffer.allocUnsafe(target)
-      if (mask === alphabetLen - 1) {
-        // Power-of-two alphabets like `urlAlphabet` accept every byte,
-        // so random bytes are translated in place without rejections.
-        fillRandom(buffer)
-        for (let i = 0; i < target; i++) {
-          buffer[i] = charCodes[buffer[i] & mask]
-        }
-      } else {
-        // Rejection sampling accepts `alphabetLen` of every `mask + 1`
-        // random bytes. `1.6` requests extra bytes to cover
-        // unlucky streaks in most fills.
-        let randomBytes = Buffer.allocUnsafe(
-          Math.ceil((1.6 * (mask + 1) * target) / alphabetLen)
-        )
-        let accepted = 0
-        while (accepted < target) {
-          fillRandom(randomBytes)
-          for (let i = 0; i < randomBytes.length; i++) {
-            let index = randomBytes[i] & mask
-            if (index < alphabetLen) {
-              buffer[accepted++] = charCodes[index]
-              if (accepted === target) break
+    if (chunkOffset + size > chunk.length) {
+      // Unused chars of the previous chunk go to the next one
+      poolOffset += chunkOffset
+      if (poolOffset + size > pool.length) {
+        let target = Math.max(poolNext, size)
+        poolNext = Math.min(target * 16, POOL_MAX)
+        let buffer = Buffer.allocUnsafe(target)
+        if (mask === alphabetLen - 1) {
+          // Power-of-two alphabets like `urlAlphabet` accept every byte,
+          // so random bytes are translated in place without rejections.
+          fillRandom(buffer)
+          for (let i = 0; i < target; i++) {
+            buffer[i] = charCodes[buffer[i] & mask]
+          }
+        } else {
+          // Rejection sampling accepts `alphabetLen` of every `mask + 1`
+          // random bytes. `1.6` requests extra bytes to cover
+          // unlucky streaks in most fills.
+          let randomBytes = Buffer.allocUnsafe(
+            Math.ceil((1.6 * (mask + 1) * target) / alphabetLen)
+          )
+          let accepted = 0
+          while (accepted < target) {
+            fillRandom(randomBytes)
+            for (let i = 0; i < randomBytes.length; i++) {
+              let index = randomBytes[i] & mask
+              if (index < alphabetLen) {
+                buffer[accepted++] = charCodes[index]
+                if (accepted === target) break
+              }
             }
           }
         }
+        pool = buffer
+        poolOffset = 0
       }
-      pool = buffer
-      poolOffset = 0
+      chunk = pool.toString(
+        'latin1',
+        poolOffset,
+        poolOffset + Math.max(CHUNK_SIZE, size)
+      )
+      chunkOffset = 0
     }
-    poolOffset += size
-    return pool.toString('latin1', poolOffset - size, poolOffset)
+    chunkOffset += size
+    return chunk.substring(chunkOffset - size, chunkOffset)
   }
 }
 
