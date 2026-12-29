@@ -83,11 +83,11 @@ export function customRandom(alphabet, defaultSize, getRandom) {
   }
 }
 
-// The string pool optimizations in `customAlphabet()` and `nanoid()`
+// The pool optimizations in `customAlphabet()` and `nanoid()`
 // were ported from the nope-id project by Orhan Aydoğdu:
 // https://github.com/orhanayd/nope-id
 
-// Maximum size of the pre-generated string pool in `customAlphabet()`.
+// Maximum size of the pre-generated pool in `customAlphabet()`.
 const POOL_MAX = GET_RANDOM_LIMIT / 2
 
 export function customAlphabet(alphabet, defaultSize = 21) {
@@ -115,15 +115,17 @@ export function customAlphabet(alphabet, defaultSize = 21) {
   // `byte & mask >= alphabetLen` avoids modulo bias without `%` operation.
   let mask = (2 << (31 - Math.clz32((alphabetLen - 1) | 1))) - 1
 
-  // IDs are pre-generated into a string pool: accepted alphabet chars are
-  // written to a byte buffer, converted to a string with one
-  // `Buffer#toString()` call, and every ID is a cheap `String#substring()`.
-  // It avoids per-character string concatenations and pays string
-  // allocation cost once per refill.
+  // IDs are pre-generated into a byte pool: accepted alphabet chars are
+  // written to a buffer and every ID is one `Buffer#toString()` call.
+  // It avoids per-character string concatenations.
+  //
+  // Do not convert the whole pool to a string to cut IDs by
+  // `String#substring()`. V8 keeps the parent string in memory while any
+  // of its substrings is alive, so one saved ID would hold the whole pool.
   //
   // The pool starts at the first requested size and grows geometrically,
   // so short-living generators do not pay for a full pool.
-  let pool = ''
+  let pool = Buffer.alloc(0)
   let poolOffset = 0
   let poolNext = 0
 
@@ -163,11 +165,11 @@ export function customAlphabet(alphabet, defaultSize = 21) {
           }
         }
       }
-      pool = buffer.toString('latin1')
+      pool = buffer
       poolOffset = 0
     }
     poolOffset += size
-    return pool.substring(poolOffset - size, poolOffset)
+    return pool.toString('latin1', poolOffset - size, poolOffset)
   }
 }
 
