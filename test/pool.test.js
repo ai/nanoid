@@ -33,6 +33,6 @@ describe('pool pollution', () => {
     }
     gc()
     let perId = (process.memoryUsage().heapUsed - before) / saved.length
-    ok(perId < 1024, `${Math.round(perId)} bytes per ID`)
+    ok(perId < 2048, `${Math.round(perId)} bytes per ID`)
   })
 })

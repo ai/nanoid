@@ -93,7 +93,7 @@ const POOL_MAX = GET_RANDOM_LIMIT / 2
 // The pool is converted to strings by chunks of this size. V8 keeps the whole
 // parent string in memory while any `String#substring()` of it is alive,
 // so a saved ID holds a single small chunk instead of the whole pool.
-const CHUNK_SIZE = 512
+const CHUNK_SIZE = 1024
 
 export function customAlphabet(alphabet, defaultSize = 21) {
   if (
@@ -134,6 +134,50 @@ export function customAlphabet(alphabet, defaultSize = 21) {
   let chunk = ''
   let chunkOffset = 0
 
+  function nextChunk(size) {
+    // Unused chars of the previous chunk go to the next one
+    poolOffset += chunkOffset
+    if (poolOffset + size > pool.length) {
+      let target = Math.max(poolNext, size)
+      poolNext = Math.min(target * 16, POOL_MAX)
+      let buffer = Buffer.allocUnsafe(target)
+      if (mask === alphabetLen - 1) {
+        // Power-of-two alphabets like `urlAlphabet` accept every byte,
+        // so random bytes are translated in place without rejections.
+        fillRandom(buffer)
+        for (let i = 0; i < target; i++) {
+          buffer[i] = charCodes[buffer[i] & mask]
+        }
+      } else {
+        // Rejection sampling accepts `alphabetLen` of every `mask + 1`
+        // random bytes. `1.6` requests extra bytes to cover
+        // unlucky streaks in most fills.
+        let randomBytes = Buffer.allocUnsafe(
+          Math.ceil((1.6 * (mask + 1) * target) / alphabetLen)
+        )
+        let accepted = 0
+        while (accepted < target) {
+          fillRandom(randomBytes)
+          for (let i = 0; i < randomBytes.length; i++) {
+            let index = randomBytes[i] & mask
+            if (index < alphabetLen) {
+              buffer[accepted++] = charCodes[index]
+              if (accepted === target) break
+            }
+          }
+        }
+      }
+      pool = buffer
+      poolOffset = 0
+    }
+    chunk = pool.toString(
+      'latin1',
+      poolOffset,
+      poolOffset + Math.max(CHUNK_SIZE, size)
+    )
+    chunkOffset = 0
+  }
+
   return (size = defaultSize) => {
     // `|=` convert `size` to number to prevent `valueOf` abusing
     // and pool offset pollution
@@ -141,47 +185,7 @@ export function customAlphabet(alphabet, defaultSize = 21) {
     if (size < 0) throw new RangeError('Wrong ID size')
     if (size === 0) return ''
     if (chunkOffset + size > chunk.length) {
-      // Unused chars of the previous chunk go to the next one
-      poolOffset += chunkOffset
-      if (poolOffset + size > pool.length) {
-        let target = Math.max(poolNext, size)
-        poolNext = Math.min(target * 16, POOL_MAX)
-        let buffer = Buffer.allocUnsafe(target)
-        if (mask === alphabetLen - 1) {
-          // Power-of-two alphabets like `urlAlphabet` accept every byte,
-          // so random bytes are translated in place without rejections.
-          fillRandom(buffer)
-          for (let i = 0; i < target; i++) {
-            buffer[i] = charCodes[buffer[i] & mask]
-          }
-        } else {
-          // Rejection sampling accepts `alphabetLen` of every `mask + 1`
-          // random bytes. `1.6` requests extra bytes to cover
-          // unlucky streaks in most fills.
-          let randomBytes = Buffer.allocUnsafe(
-            Math.ceil((1.6 * (mask + 1) * target) / alphabetLen)
-          )
-          let accepted = 0
-          while (accepted < target) {
-            fillRandom(randomBytes)
-            for (let i = 0; i < randomBytes.length; i++) {
-              let index = randomBytes[i] & mask
-              if (index < alphabetLen) {
-                buffer[accepted++] = charCodes[index]
-                if (accepted === target) break
-              }
-            }
-          }
-        }
-        pool = buffer
-        poolOffset = 0
-      }
-      chunk = pool.toString(
-        'latin1',
-        poolOffset,
-        poolOffset + Math.max(CHUNK_SIZE, size)
-      )
-      chunkOffset = 0
+      nextChunk(size)
     }
     chunkOffset += size
     return chunk.substring(chunkOffset - size, chunkOffset)
