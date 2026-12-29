@@ -128,7 +128,11 @@ export function customAlphabet(alphabet, defaultSize = 21) {
   //
   // The pool starts at the first requested size and grows geometrically,
   // so short-living generators do not pay for a full pool.
+  let byteToChar = Uint8Array.from({ length: 256 }, (_, i) => {
+    return charCodes[i & mask]
+  })
   let pool = Buffer.alloc(0)
+  let poolWords
   let poolOffset = 0
   let poolNext = 0
   let chunk = ''
@@ -140,34 +144,48 @@ export function customAlphabet(alphabet, defaultSize = 21) {
     if (poolOffset + size > pool.length) {
       let target = Math.max(poolNext, size)
       poolNext = Math.min(target * 16, POOL_MAX)
-      let buffer = Buffer.allocUnsafe(target)
+      // Invalidate the pool, because an error could leave it half-filled
+      poolOffset = pool.length
+      if (pool.length < target || pool.length > POOL_MAX) {
+        // `Uint32Array` needs the length to be a multiple of 4
+        poolWords = new Uint32Array(Math.ceil(target / 4))
+        pool = Buffer.from(poolWords.buffer)
+        poolOffset = pool.length
+      }
       if (mask === alphabetLen - 1) {
         // Power-of-two alphabets like `urlAlphabet` accept every byte,
         // so random bytes are translated in place without rejections.
-        fillRandom(buffer)
-        for (let i = 0; i < target; i++) {
-          buffer[i] = charCodes[buffer[i] & mask]
+        // Doing it by 4 bytes takes fewer memory reads and writes.
+        fillRandom(pool)
+        for (let i = 0; i < poolWords.length; i++) {
+          let word = poolWords[i]
+          poolWords[i] =
+            byteToChar[word & 255] |
+            (byteToChar[(word >>> 8) & 255] << 8) |
+            (byteToChar[(word >>> 16) & 255] << 16) |
+            (byteToChar[word >>> 24] << 24)
         }
       } else {
         // Rejection sampling accepts `alphabetLen` of every `mask + 1`
         // random bytes. `1.6` requests extra bytes to cover
         // unlucky streaks in most fills.
         let randomBytes = Buffer.allocUnsafe(
-          Math.ceil((1.6 * (mask + 1) * target) / alphabetLen)
+          Math.ceil((1.6 * (mask + 1) * pool.length) / alphabetLen)
         )
+        let buffer = pool
+        let bufferLen = buffer.length
         let accepted = 0
-        while (accepted < target) {
+        while (accepted < bufferLen) {
           fillRandom(randomBytes)
           for (let i = 0; i < randomBytes.length; i++) {
             let index = randomBytes[i] & mask
             if (index < alphabetLen) {
               buffer[accepted++] = charCodes[index]
-              if (accepted === target) break
+              if (accepted === bufferLen) break
             }
           }
         }
       }
-      pool = buffer
       poolOffset = 0
     }
     chunk = pool.toString(
