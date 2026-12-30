@@ -28,7 +28,6 @@ describe('pool pollution', () => {
     let before = process.memoryUsage().heapUsed
     for (let i = 0; i < 1000; i++) {
       saved.push(nanoid())
-      // Skip more IDs than a single pool can have
       for (let j = 0; j < 2000; j++) nanoid()
     }
     gc()

@@ -83,16 +83,13 @@ export function customRandom(alphabet, defaultSize, getRandom) {
   }
 }
 
-// The pool optimizations in `customAlphabet()` and `nanoid()`
+// The string pool optimizations in `customAlphabet()` and `nanoid()`
 // were ported from the nope-id project by Orhan Aydoğdu:
 // https://github.com/orhanayd/nope-id
 
-// Maximum size of the pre-generated pool in `customAlphabet()`.
+// Maximum size of the pre-generated string pool in `customAlphabet()`.
 const POOL_MAX = GET_RANDOM_LIMIT / 2
 
-// The pool is converted to strings by chunks of this size. V8 keeps the whole
-// parent string in memory while any `String#substring()` of it is alive,
-// so a saved ID holds a single small chunk instead of the whole pool.
 const CHUNK_SIZE = 1024
 
 export function customAlphabet(alphabet, defaultSize = 21) {
@@ -120,8 +117,8 @@ export function customAlphabet(alphabet, defaultSize = 21) {
   // `byte & mask >= alphabetLen` avoids modulo bias without `%` operation.
   let mask = (2 << (31 - Math.clz32((alphabetLen - 1) | 1))) - 1
 
-  // IDs are pre-generated into a byte pool: accepted alphabet chars are
-  // written to a buffer, converted to strings by chunks with
+  // IDs are pre-generated into a string pool: accepted alphabet chars are
+  // written to a byte buffer, converted to strings by chunks with
   // `Buffer#toString()`, and every ID is a cheap `String#substring()`.
   // It avoids per-character string concatenations and pays string
   // allocation cost once per chunk.
@@ -139,15 +136,12 @@ export function customAlphabet(alphabet, defaultSize = 21) {
   let chunkOffset = 0
 
   function nextChunk(size) {
-    // Unused chars of the previous chunk go to the next one
     poolOffset += chunkOffset
     if (poolOffset + size > pool.length) {
       let target = Math.max(poolNext, size)
       poolNext = Math.min(target * 16, POOL_MAX)
-      // Invalidate the pool, because an error could leave it half-filled
       poolOffset = pool.length
       if (pool.length < target || pool.length > POOL_MAX) {
-        // `Uint32Array` needs the length to be a multiple of 4
         poolWords = new Uint32Array(Math.ceil(target / 4))
         pool = Buffer.from(poolWords.buffer)
         poolOffset = pool.length
@@ -155,7 +149,6 @@ export function customAlphabet(alphabet, defaultSize = 21) {
       if (mask === alphabetLen - 1) {
         // Power-of-two alphabets like `urlAlphabet` accept every byte,
         // so random bytes are translated in place without rejections.
-        // Doing it by 4 bytes takes fewer memory reads and writes.
         fillRandom(pool)
         for (let i = 0; i < poolWords.length; i++) {
           let word = poolWords[i]
