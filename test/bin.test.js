@@ -30,6 +30,21 @@ describe('CLI', () => {
     match(stdout, /^[abc]{15}\n$/)
   })
 
+  for (let [flag, pattern] of [
+    ['-h', /^[-h]{10}\n$/],
+    ['--help', /^[-help]{10}\n$/],
+    ['-v', /^[-v]{10}\n$/],
+    ['--version', /^[-version]{10}\n$/]
+  ]) {
+    test(`accepts ${flag} as alphabet value`, async () => {
+      let { stderr, stdout } = await exec(
+        `node "${BIN}" --alphabet ${flag} --size 10`
+      )
+      equal(stderr, '')
+      match(stdout, pattern)
+    })
+  }
+
   test('shows an error if alphabet is missing', async () => {
     await rejects(
       () => exec(`node "${BIN}" --alphabet`),

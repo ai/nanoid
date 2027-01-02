@@ -14,14 +14,15 @@ function error(msg) {
   process.exit(1)
 }
 
-if (process.argv.includes('--version') || process.argv.includes('-v')) {
-  let json = readFileSync(join(import.meta.dirname, '..', 'package.json'))
-  print(JSON.parse(json).version)
-  process.exit()
-}
-
-if (process.argv.includes('--help') || process.argv.includes('-h')) {
-  print(`Usage
+let alphabet, size
+for (let i = 2; i < process.argv.length; i++) {
+  let arg = process.argv[i]
+  if (arg === '--version' || arg === '-v') {
+    let json = readFileSync(join(import.meta.dirname, '..', 'package.json'))
+    print(JSON.parse(json).version)
+    process.exit()
+  } else if (arg === '--help' || arg === '-h') {
+    print(`Usage
   $ nanoid [options]
 
 Options
@@ -36,13 +37,8 @@ Examples
 
   $ nanoid --size 10 --alphabet abc
   bcabababca`)
-  process.exit()
-}
-
-let alphabet, size
-for (let i = 2; i < process.argv.length; i++) {
-  let arg = process.argv[i]
-  if (arg === '--size' || arg === '-s') {
+    process.exit()
+  } else if (arg === '--size' || arg === '-s') {
     size = Number(process.argv[i + 1])
     i += 1
     if (!Number.isInteger(size) || size <= 0) {
